@@ -4,7 +4,7 @@
       <div>
         <p class="eyebrow mb-3 flex items-center gap-2">
           <ServerIcon class="size-3.5 text-accent" />
-          WireGuard
+          AmneziaWG
           <span class="text-line">/</span>
           {{ $t('clients.title') }}
         </p>
@@ -118,9 +118,6 @@ function toggleBulkMode() {
   clientsStore.clearSelection();
 }
 
-// TODO?: use hover card to show more detailed info without leaving the page
-// or do something like a accordion
-
 const initialRefresh = clientsStore.refresh();
 let pageMounted = false;
 
@@ -139,7 +136,6 @@ const { resume: resumePolling } = useTimeoutPoll(
 );
 
 onMounted(() => {
-  // TODO?: replace with websocket or similar
   pageMounted = true;
 
   void initialRefresh.catch(console.error).finally(() => {
@@ -154,3 +150,4 @@ onUnmounted(() => {
   clientsStore.clearSelection();
 });
 </script>
+

@@ -4,12 +4,12 @@
   >
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
       <a
-        href="https://github.com/wg-easy/wg-easy"
+        href="https://github.com"
         target="_blank"
         rel="noreferrer"
         class="font-semibold text-muted hover:text-foreground"
       >
-        WireGuard Easy
+        AmneziaWG Easy
       </a>
       <span
         v-if="globalStore.information?.currentRelease"
@@ -47,7 +47,7 @@
         AGPL-3.0-only
       </a>
       <a
-        href="https://github.com/wg-easy/wg-easy#donate"
+        href="https://github.com#donate"
         target="_blank"
         rel="noreferrer"
         class="hover:text-foreground"
@@ -63,3 +63,4 @@ import { documentationUrl } from '~/utils/documentation';
 
 const globalStore = useGlobalStore();
 </script>
+
