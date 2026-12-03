@@ -58,10 +58,9 @@ export function toLocalClients(
       previous?.transferTxSeries,
       updateCharts
     );
-    const avatar =
-      client.name.includes('@') && client.name.includes('.')
-        ? `https://gravatar.com/avatar/${sha256(client.name.toLowerCase().trim())}.jpg`
-        : undefined;
+    const hash = sha256(client.name.toLowerCase().trim() || String(client.id));
+    const avatar = `https://gravatar.com{hash}.jpg?d=robohash`;
+
     return {
       ...client,
       avatar,
@@ -72,3 +71,4 @@ export function toLocalClients(
     };
   });
 }
+
