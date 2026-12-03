@@ -1,6 +1,7 @@
 <template>
   <div
     v-if="
+      false &&
       globalStore.information?.updateAvailable &&
       authStore.userData &&
       hasPermissions(authStore.userData, 'admin', 'any')
@@ -18,7 +19,7 @@
       </p>
     </div>
     <a
-      :href="`https://github.com/wg-easy/wg-easy/releases/tag/${globalStore.information.latestRelease.version}`"
+      :href="`https://github.com{globalStore.information.latestRelease.version}`"
       target="_blank"
       rel="noreferrer"
       class="ui-button ui-button-secondary"
@@ -34,3 +35,4 @@ import { SparklesIcon } from '@lucide/vue';
 const globalStore = useGlobalStore();
 const authStore = useAuthStore();
 </script>
+
