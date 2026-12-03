@@ -8,7 +8,7 @@
       <div class="bg-white">
         <img
           ref="img"
-          :src="qrCode"
+          :src="resolvedQrCode"
           :alt="$t('clients.configuration.showQrCode')"
           class="mx-auto w-full max-w-72"
         />
@@ -43,7 +43,16 @@
 <script setup lang="ts">
 import { ClipboardCopyIcon, DownloadIcon } from '@lucide/vue';
 
-defineProps<{ qrCode: string }>();
+const props = defineProps<{ qrCode: string }>();
+
+const config = useRuntimeConfig();
+const resolvedQrCode = computed(() => {
+  const base = config.app.baseURL.replace(/\/$/, '');
+  if (base && props.qrCode.startsWith('/api/') && !props.qrCode.startsWith(base)) {
+    return `${base}${props.qrCode}`;
+  }
+  return props.qrCode;
+});
 
 const toast = useToast();
 const img = useTemplateRef('img');
@@ -128,3 +137,4 @@ async function copyPng() {
   }
 }
 </script>
+

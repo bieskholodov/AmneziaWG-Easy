@@ -1,5 +1,5 @@
 <template>
-  <ClientsQRCodeDialog :qr-code="`/api/client/${client.id}/qrcode.svg`">
+  <ClientsQRCodeDialog :qr-code="`${baseUrl}/api/client/${client.id}/qrcode.svg`">
     <span class="icon-button" :title="$t('clients.configuration.showQrCode')">
       <QrCodeIcon class="size-4" />
       <span class="sr-only">{{ $t('clients.configuration.showQrCode') }}</span>
@@ -13,4 +13,8 @@ import { QrCodeIcon } from '@lucide/vue';
 defineProps<{
   client: LocalClient;
 }>();
+
+const config = useRuntimeConfig();
+const baseUrl = computed(() => config.app.baseURL.replace(/\/$/, ''));
 </script>
+
