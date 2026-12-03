@@ -59,7 +59,7 @@ export function toLocalClients(
       updateCharts
     );
     const hash = sha256(client.name.toLowerCase().trim() || String(client.id));
-    const avatar = `https://gravatar.com{hash}.jpg?d=robohash`;
+    const avatar = `https://gravatar.com/avatar/${hash}.jpg?d=robohash`;
 
     return {
       ...client,
