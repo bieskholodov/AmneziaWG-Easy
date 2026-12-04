@@ -4,7 +4,7 @@
     <div class="surface p-7 shadow-xl sm:p-9">
       <div class="mb-7">
         <img src="/logo.png" alt="" class="mb-6 size-10" />
-        <p class="eyebrow mb-3">WireGuard Easy</p>
+        <p class="eyebrow mb-3">AmneziaWG-Easy</p>
         <h1 class="text-2xl font-semibold tracking-tight">
           {{ $t(isTwoFactor ? 'auth.twoFactor.title' : 'auth.login.title') }}
         </h1>
