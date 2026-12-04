@@ -34,11 +34,6 @@ You have found the easiest way to install & manage WireGuard on any Linux host!
 - OAuth support for Google and GitHub, plus generic OIDC providers such as Authelia and Authentik
 - Experimental AmneziaWG support
 
-## Installation
-
-This is a quick start guide to get you up and running with WireGuard Easy.
-
-For a more detailed installation guide, please refer to the [Getting Started](https://wg-easy.github.io/wg-easy/latest/getting-started/) page.
 
 ### 1. Install Docker
 
