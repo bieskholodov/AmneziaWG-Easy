@@ -54,7 +54,7 @@
           <UsersIcon class="size-3.5" />
           <span>
             <strong class="font-medium text-foreground">{{ onlineCount }}</strong>
-            / {{ clientsStore.pagination.total }} онлайн
+            / {{ clientsStore.pagination.total }}
           </span>
         </span>
       </div>
@@ -219,11 +219,11 @@ const totalSpeed = computed(() => {
 
 function formatBitrate(bytesPerSec: number): string {
   const bitsPerSec = bytesPerSec * 8;
-  if (bitsPerSec < 1000) return `${Math.round(bitsPerSec)} бит/с`;
-  if (bitsPerSec < 1_000_000) return `${(bitsPerSec / 1000).toFixed(1)} Кбит/с`;
+  if (bitsPerSec < 1000) return `${Math.round(bitsPerSec)} bit/s`;
+  if (bitsPerSec < 1_000_000) return `${(bitsPerSec / 1000).toFixed(1)} kbit/s`;
   if (bitsPerSec < 1_000_000_000)
-    return `${(bitsPerSec / 1_000_000).toFixed(1)} Мбит/с`;
-  return `${(bitsPerSec / 1_000_000_000).toFixed(2)} Гбит/с`;
+    return `${(bitsPerSec / 1_000_000).toFixed(1)} Mbit/s`;
+  return `${(bitsPerSec / 1_000_000_000).toFixed(2)} Gbit/s`;
 }
 
 const initialRefresh = clientsStore.refresh();
