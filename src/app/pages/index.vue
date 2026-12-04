@@ -37,12 +37,23 @@
 
         <span class="text-line">|</span>
 
-        <!-- Внешний IP и порт сервера -->
-        <span class="inline-flex items-center gap-1.5 font-mono text-subtle">
-          <ServerIcon class="size-3.5 text-accent" />
-          <span class="text-foreground">{{ serverEndpoint }}</span>
-          <span class="rounded bg-surface-hover px-1.5 py-0.5 text-[11px]">
-            UDP
+        <!-- Адреса сервера: локальный IP, домен и внешний IP -->
+        <span class="inline-flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-subtle">
+          <span class="inline-flex items-center gap-1.5" title="Внутренний IPv4">
+            <ServerIcon class="size-3.5 text-accent" />
+            <span class="text-subtle">LAN</span>
+            <span class="text-foreground">{{ internalIp }}</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5" title="Домен из настроек установки">
+            <span class="text-subtle">Домен</span>
+            <span class="text-foreground">{{ configuredHost }}</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5" title="Обнаруженный внешний IPv4">
+            <span class="text-subtle">WAN</span>
+            <span class="text-foreground">{{ externalIp }}</span>
+            <span class="rounded bg-surface-hover px-1.5 py-0.5 text-[11px]">
+              UDP {{ serverPort }}
+            </span>
           </span>
         </span>
 
@@ -178,15 +189,37 @@ function toggleBulkMode() {
   clientsStore.clearSelection();
 }
 
-// Берём endpoint из конфигурации этой установки, а не из URL браузера.
+// Адреса берём на сервере: LAN/WAN из ip-info, домен и порт — из настроек установки.
 const { data: serverConfig } = useFetch('/api/admin/userconfig', {
   method: 'get',
 });
+const { data: ipList } = useFetch('/api/admin/ip-info', {
+  method: 'get',
+  default: () => [],
+});
 
-const serverEndpoint = computed(() => {
-  const host = serverConfig.value?.host;
-  const port = serverConfig.value?.port;
-  return host && port ? `${host}:${port}` : '—';
+const internalIp = computed(() => {
+  const addresses = ipList.value ?? [];
+  // Сначала предпочитаем обычные LAN-интерфейсы, не Docker-мосты и не loopback.
+  const lan = addresses.find(
+    (item) =>
+      item.label?.startsWith('IPv4 - ') &&
+      !/docker|br-|veth|lo|wg/i.test(item.label)
+  );
+  const anyPrivate = addresses.find(
+    (item) => item.label?.startsWith('IPv4 - ') && item.label !== 'IPv4 - Public'
+  );
+  return (lan ?? anyPrivate)?.value ?? '—';
+});
+
+const configuredHost = computed(() => serverConfig.value?.host || '—');
+const serverPort = computed(() => serverConfig.value?.port || '—');
+
+const externalIp = computed(() => {
+  const publicAddress = (ipList.value ?? []).find(
+    (item) => item.label === 'IPv4 - Public'
+  );
+  return publicAddress?.value ?? '—';
 });
 
 // Считаем клиентов, у которых было рукопожатие в последние 3 минуты
