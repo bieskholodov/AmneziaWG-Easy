@@ -1,6 +1,6 @@
 # AmneziaWG-Easy
 
-A web interface for managing a WireGuard VPN server, with AmneziaWG support.
+A web interface for managing a WireGuard VPN server, with experimental AmneziaWG support.
 
 <p align="center">
   <img src="./assets/screenshot.png" width="802" alt="AmneziaWG-Easy web interface" />
@@ -10,10 +10,10 @@ A web interface for managing a WireGuard VPN server, with AmneziaWG support.
 
 - Create, edit, enable, disable, and remove VPN clients.
 - Download client configurations or display QR codes.
-- Support for AmneziaWG obfuscation settings.
+- Configure AmneziaWG obfuscation settings.
 - View client connection status and traffic statistics.
 - Search, filter, sort, and manage clients in bulk.
-- Configure server settings through the web interface.
+- Monitor server status, LAN and public IP addresses, domain, and UDP port. In Home Assistant, the LAN address is read from Supervisor when access is available.
 
 ## Installation and documentation
 
@@ -31,4 +31,4 @@ pnpm dev
 
 Licensed under [AGPL-3.0-only](./LICENSE).
 
-This project is not affiliated with or endorsed by the WireGuard project or its trademark holders. AmneziaWG support is provided by this project and is not an official WireGuard feature.
+This project is not affiliated with or endorsed by the WireGuard project or its trademark holders. AmneziaWG support is not an official WireGuard feature.
