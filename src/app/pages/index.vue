@@ -3,7 +3,7 @@
     <div class="mb-7 flex items-end justify-between gap-4">
       <div>
         <p class="eyebrow mb-3 flex items-center gap-2">
-          <ShieldIcon class="size-3.5 text-accent" />
+          <ShieldIcon class="size-5 text-accent" />
           AmneziaWG
           <span class="text-line">/</span>
           {{ $t('clients.title') }}
@@ -104,7 +104,7 @@ import {
   InfoIcon,
   ListChecksIcon,
   LoaderCircleIcon,
-  ServerIcon,
+  ShieldIcon,
   TriangleAlertIcon,
   XIcon,
 } from '@lucide/vue';
