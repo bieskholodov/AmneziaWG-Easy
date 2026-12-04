@@ -34,6 +34,14 @@ const name = z
   .pipe(safeStringRefine)
   .pipe(controlStringRefine);
 
+const description = z
+  .string()
+  .max(120)
+  .pipe(safeStringRefine)
+  .pipe(controlStringRefine)
+  .nullable()
+  .optional();
+
 // Keep legacy date-only expirations; timestamps must identify a timezone.
 const expiresAt = z
   .union([z.iso.date(), z.iso.datetime({ offset: true })], {
@@ -88,6 +96,7 @@ export type ClientKeyModeChange = z.infer<typeof ClientKeyModeSchema>;
 
 export const ClientCreateSchema = z.object({
   name: name,
+  description: description,
   expiresAt: expiresAt,
   publicKey: publicKeyField.optional(),
 });
@@ -119,6 +128,7 @@ export type ClientBulkType = z.infer<typeof ClientBulkSchema>;
 
 export const ClientUpdateSchema = z.object({
   name: name,
+  description: description,
   enabled: EnabledSchema,
   expiresAt: expiresAt,
   ipv4Address: address4,

@@ -74,6 +74,7 @@ function clientFilter(
       ? undefined
       : or(
           like(client.name, pattern),
+          like(client.description, pattern),
           like(client.ipv4Address, pattern),
           like(client.ipv6Address, pattern)
         ),

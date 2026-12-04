@@ -24,6 +24,12 @@
               v-model="data.name"
               :label="$t('common.fields.name')"
             />
+            <FormNullTextField
+              id="description"
+              v-model="data.description"
+              label="Описание / устройство"
+              placeholder="Например: iPhone, рабочий ноутбук, ТВ"
+            />
             <FormSwitchField
               id="enabled"
               v-model="data.enabled"

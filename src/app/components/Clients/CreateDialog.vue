@@ -13,6 +13,13 @@
           v-model="name"
           :label="$t('clients.fields.name.label')"
         />
+        <FormTextField
+          id="description"
+          v-model="description"
+          label="Описание / устройство"
+          placeholder="Например: iPhone, рабочий ноутбук, ТВ"
+          autocomplete="off"
+        />
         <FormDateField
           id="expiresAt"
           v-model="expiresAt"
@@ -66,6 +73,7 @@ import { ChevronDownIcon, SlidersHorizontalIcon } from '@lucide/vue';
 import { $fetch } from '#imports';
 
 const name = ref<string>('');
+const description = ref<string>('');
 const publicKey = ref('');
 const expiresAt = ref<string | null>(null);
 const clientsStore = useClientsStore();
@@ -80,6 +88,7 @@ function resetOnOpen(open: boolean) {
   }
 
   name.value = '';
+  description.value = '';
   publicKey.value = '';
   expiresAt.value = null;
 }
@@ -87,6 +96,7 @@ function resetOnOpen(open: boolean) {
 function createClient() {
   return _createClient({
     name: name.value,
+    description: description.value.trim() || null,
     publicKey: publicKey.value || undefined,
     expiresAt: expiresAt.value,
   });

@@ -16,6 +16,13 @@
           <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
             <ClientCardName :client="client" />
             <span
+              v-if="client.description"
+              class="inline-flex max-w-48 items-center truncate rounded-md border border-line bg-surface-raised px-2 py-0.5 text-[11px] font-medium text-muted"
+              :title="client.description"
+            >
+              {{ client.description }}
+            </span>
+            <span
               class="inline-flex items-center gap-1.5 text-[11px]"
               :class="connected ? 'text-success' : 'text-subtle'"
             >
