@@ -45,7 +45,7 @@
             <span class="text-foreground">{{ internalIp }}</span>
           </span>
           <span class="inline-flex items-center gap-1.5" title="Домен из настроек установки">
-            <span class="text-subtle">Домен</span>
+            <span class="text-subtle">Domain</span>
             <span class="text-foreground">{{ configuredHost }}</span>
           </span>
           <span class="inline-flex items-center gap-1.5" title="Обнаруженный внешний IPv4">
