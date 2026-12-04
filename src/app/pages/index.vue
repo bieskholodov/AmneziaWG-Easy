@@ -1,160 +1,3 @@
-<template>
-  <main class="page-container">
-    <div class="mb-7 flex items-end justify-between gap-4">
-      <div>
-        <p class="eyebrow mb-3 flex items-center gap-2">
-          <ShieldIcon class="size-5 text-accent" />
-          AmneziaWG
-          <span class="text-line">/</span>
-          {{ $t('clients.title') }}
-        </p>
-        <h1 class="page-title">{{ $t('clients.title') }}</h1>
-        <p class="mt-3 text-sm text-subtle">
-          {{ $t('clients.description') }}
-        </p>
-      </div>
-    </div>
-
-    <!-- Компактная плашка статуса сервера -->
-    <div
-      class="surface mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5 text-xs"
-    >
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-        <!-- Статус службы -->
-        <span class="inline-flex items-center gap-1.5 font-medium">
-          <span
-            class="size-2 rounded-full"
-            :class="
-              clientsStore.error
-                ? 'bg-warning ring-4 ring-warning/15'
-                : 'bg-success ring-4 ring-success/15'
-            "
-          />
-          <span :class="clientsStore.error ? 'text-warning' : 'text-foreground'">
-            {{ clientsStore.error ? 'Offline' : 'Active' }}
-          </span>
-        </span>
-
-        <span class="text-line">|</span>
-
-        <!-- Внешний IP и порт сервера -->
-        <span class="inline-flex items-center gap-1.5 font-mono text-subtle">
-          <ServerIcon class="size-3.5 text-accent" />
-          <span class="text-foreground">{{ serverEndpoint }}</span>
-          <span class="rounded bg-surface-hover px-1.5 py-0.5 text-[11px]">
-            UDP
-          </span>
-        </span>
-
-        <!-- Количество клиентов онлайн -->
-        <span
-          v-if="clientsStore.clients"
-          class="hidden items-center gap-1.5 text-subtle sm:inline-flex"
-        >
-          <UsersIcon class="size-3.5" />
-          <span>
-            <strong class="font-medium text-foreground">{{ onlineCount }}</strong>
-            / {{ clientsStore.pagination.total }}
-          </span>
-        </span>
-      </div>
-
-      <!-- Суммарная текущая скорость -->
-      <div class="flex items-center gap-3 font-mono text-subtle">
-        <span
-          class="inline-flex items-center gap-1 text-foreground"
-          title="Входящий трафик (Download)"
-        >
-          <ArrowDownIcon class="size-3.5 text-success" />
-          {{ formatBitrate(totalSpeed.rx) }}
-        </span>
-        <span class="text-line">·</span>
-        <span
-          class="inline-flex items-center gap-1 text-foreground"
-          title="Исходящий трафик (Upload)"
-        >
-          <ArrowUpIcon class="size-3.5 text-accent" />
-          {{ formatBitrate(totalSpeed.tx) }}
-        </span>
-      </div>
-    </div>
-
-    <div class="surface p-4 sm:p-5">
-      <div class="flex flex-wrap gap-3">
-        <ClientsSearch class="w-full sm:min-w-0 sm:flex-1" />
-        <ClientsNew trigger-class="w-full sm:w-auto" />
-      </div>
-      <ClientsFilters class="mt-4 border-t border-line pt-4" />
-    </div>
-    <div
-      class="mt-6 mb-3 flex items-center justify-between gap-3 text-xs text-subtle"
-    >
-      <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <span>{{ $t('clients.list.title') }}</span>
-        <button
-          v-if="clientsStore.clients?.length || bulkMode"
-          type="button"
-          class="inline-flex min-h-8 items-center gap-1.5 text-subtle hover:text-foreground disabled:opacity-45"
-          :aria-pressed="bulkMode"
-          :disabled="clientsStore.isApplyingBulk"
-          @click="toggleBulkMode"
-        >
-          <XIcon v-if="bulkMode" class="size-3.5" aria-hidden="true" />
-          <ListChecksIcon v-else class="size-3.5" aria-hidden="true" />
-          {{ $t(bulkMode ? 'clients.bulk.done' : 'clients.bulk.title') }}
-        </button>
-        <button
-          v-if="clientsStore.hasActiveFilters"
-          type="button"
-          class="inline-flex min-h-8 items-center gap-1 font-medium text-accent hover:text-accent-hover"
-          @click="clientsStore.clearFilters()"
-        >
-          <XIcon class="size-3.5" aria-hidden="true" />
-          {{ $t('clients.filters.clear') }}
-        </button>
-      </div>
-      <span v-if="clientsStore.error" class="text-warning">
-        {{ $t('clients.list.connectionIssue') }}
-      </span>
-      <span
-        v-else-if="clientsStore.isUpdatingList"
-        role="status"
-        class="flex items-center gap-2"
-      >
-        <LoaderCircleIcon class="size-3 animate-spin" aria-hidden="true" />
-        {{ $t('common.loading') }}
-      </span>
-      <span v-else class="flex items-center gap-2">
-        <span class="size-1.5 rounded-full bg-success ring-4 ring-success/10" />
-        {{ $t('clients.list.autoRefresh') }}
-      </span>
-    </div>
-    <div v-if="clientsStore.error" role="alert" class="callout mb-4">
-      <TriangleAlertIcon class="size-5 shrink-0 text-warning" />
-      <span class="flex-1">{{ $t('clients.list.loadError') }}</span>
-      <button class="font-semibold text-accent" @click="clientsStore.refresh()">
-        {{ $t('common.actions.retry') }}
-      </button>
-    </div>
-    <ClientsBulkActions v-if="bulkMode" />
-    <ClientsList v-if="clientsStore.clients?.length" :selectable="bulkMode" />
-    <ClientsEmpty v-else-if="clientsStore.clients" />
-    <div
-      v-else-if="!clientsStore.error"
-      role="status"
-      class="surface flex min-h-56 items-center justify-center gap-3 text-subtle"
-    >
-      <LoaderCircleIcon class="size-5 animate-spin" />
-      {{ $t('common.loading') }}
-    </div>
-    <ClientsPagination v-if="clientsStore.clients" />
-    <p class="mt-5 flex items-start gap-2 text-xs leading-relaxed text-subtle">
-      <InfoIcon class="mt-0.5 size-4 shrink-0 text-accent" />
-      {{ $t('clients.list.hint') }}
-    </p>
-  </main>
-</template>
-
 <script setup lang="ts">
 import {
   ArrowDownIcon,
@@ -178,20 +21,39 @@ function toggleBulkMode() {
   clientsStore.clearSelection();
 }
 
-// Загружаем публичный IP сервера через /api/ip (доступно администратору)
-const { data: ipList } = useFetch('/api/ip', {
-  method: 'get',
-  default: () => [],
-});
+// Загружаем настройки клиентских конфигов (server/api/admin/userconfig.get.ts)
+const { data: userConfig } = useFetch<{ host?: string; port?: number }>(
+  '/api/admin/userconfig',
+  {
+    method: 'get',
+    default: () => ({}),
+  }
+);
+
+// Загружаем системные IP как резервный вариант (server/api/ip.get.ts)
+const { data: ipList } = useFetch<Array<{ label: string; value: string }>>(
+  '/api/ip',
+  {
+    method: 'get',
+    default: () => [],
+  }
+);
 
 const serverEndpoint = computed(() => {
+  const configuredHost = userConfig.value?.host?.trim();
+  const configuredPort = userConfig.value?.port || 51820;
+
   const publicIpv4 = ipList.value?.find(
     (item) => item.label === 'IPv4 - Public'
   )?.value;
+
   const fallbackHost =
     typeof window !== 'undefined' ? window.location.hostname : '';
-  const host = publicIpv4 || ipList.value?.[0]?.value || fallbackHost;
-  return host ? `${host}:51820` : '51820';
+
+  const host =
+    configuredHost || publicIpv4 || fallbackHost || ipList.value?.[0]?.value;
+
+  return host ? `${host}:${configuredPort}` : `${configuredPort}`;
 });
 
 // Считаем клиентов, у которых было рукопожатие в последние 3 минуты
