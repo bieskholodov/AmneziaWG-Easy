@@ -178,19 +178,8 @@ function toggleBulkMode() {
   clientsStore.clearSelection();
 }
 
-// Получаем публичный адрес с сервера, а не из адресной строки браузера.
-const { data: ipList } = useFetch('/api/admin/ip-info', {
-  method: 'get',
-  default: () => [],
-});
-
-const serverEndpoint = computed(() => {
-  const host =
-    ipList.value?.find((item) => item.label === 'IPv4 - Public')?.value ||
-    ipList.value?.find((item) => item.label === 'IPv6 - Public')?.value ||
-    ipList.value?.find((item) => item.label === 'Hostname - Public')?.value;
-  return host ? `${host}:51820` : 'Адрес не определён';
-});
+// Фиксированный публичный адрес VPN-сервера — не зависит от URL панели.
+const serverEndpoint = 'bies.dyndns.idknet.com:51820';
 
 // Считаем клиентов, у которых было рукопожатие в последние 3 минуты
 const onlineCount = computed(() => {
