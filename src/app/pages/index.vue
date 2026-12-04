@@ -199,17 +199,12 @@ const { data: ipList } = useFetch('/api/admin/ip-info', {
 });
 
 const internalIp = computed(() => {
-  const addresses = ipList.value ?? [];
-  // Сначала предпочитаем обычные LAN-интерфейсы, не Docker-мосты и не loopback.
-  const lan = addresses.find(
-    (item) =>
-      item.label?.startsWith('IPv4 - ') &&
-      !/docker|br-|veth|lo|wg/i.test(item.label)
+  // Only show the host LAN address supplied by Home Assistant Supervisor.
+  // Container interface addresses can be Docker-private IPs, not the host LAN.
+  const hostAddress = (ipList.value ?? []).find(
+    (item) => item.label === 'IPv4 - Home Assistant Host'
   );
-  const anyPrivate = addresses.find(
-    (item) => item.label?.startsWith('IPv4 - ') && item.label !== 'IPv4 - Public'
-  );
-  return (lan ?? anyPrivate)?.value ?? '—';
+  return hostAddress?.value ?? '—';
 });
 
 const configuredHost = computed(() => serverConfig.value?.host || '—');
