@@ -178,20 +178,18 @@ function toggleBulkMode() {
   clientsStore.clearSelection();
 }
 
-// Загружаем публичный IP сервера через /api/ip (доступно администратору)
-const { data: ipList } = useFetch('/api/ip', {
+// Получаем публичный адрес с сервера, а не из адресной строки браузера.
+const { data: ipList } = useFetch('/api/admin/ip-info', {
   method: 'get',
   default: () => [],
 });
 
 const serverEndpoint = computed(() => {
-  const publicIpv4 = ipList.value?.find(
-    (item) => item.label === 'IPv4 - Public'
-  )?.value;
-  const fallbackHost =
-    typeof window !== 'undefined' ? window.location.hostname : '';
-  const host = publicIpv4 || ipList.value?.[0]?.value || fallbackHost;
-  return host ? `${host}:51820` : '51820';
+  const host =
+    ipList.value?.find((item) => item.label === 'IPv4 - Public')?.value ||
+    ipList.value?.find((item) => item.label === 'IPv6 - Public')?.value ||
+    ipList.value?.find((item) => item.label === 'Hostname - Public')?.value;
+  return host ? `${host}:51820` : 'Адрес не определён';
 });
 
 // Считаем клиентов, у которых было рукопожатие в последние 3 минуты
