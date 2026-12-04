@@ -189,8 +189,110 @@ function getPrivateInformation(interfaceName: string) {
   return obj;
 }
 
+/**
+ * Read the LAN address from Home Assistant Supervisor rather than the
+ * add-on container's network interfaces. This is optional so the app also
+ * works outside Home Assistant or when the Supervisor API is unavailable.
+ */
+async function getHomeAssistantHostIpv4(): Promise<string | null> {
+  const token = process.env.SUPERVISOR_TOKEN;
+  if (!token) {
+    return null;
+  }
+
+  try {
+    const response = await fetch('http://supervisor/network/info', {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!response.ok) {
+      return null;
+    }
+
+    const payload: unknown = await response.json();
+    if (!payload || typeof payload !== 'object') {
+      return null;
+    }
+    const data = (payload as { data?: unknown }).data;
+    if (!data || typeof data !== 'object') {
+      return null;
+    }
+
+    const rawInterfaces = (data as { interfaces?: unknown }).interfaces;
+    const interfaces = Array.isArray(rawInterfaces)
+      ? rawInterfaces
+      : rawInterfaces && typeof rawInterfaces === 'object'
+        ? Object.values(rawInterfaces)
+        : [];
+
+    const ordered = [...interfaces].sort((a, b) => {
+      const primary = (value: unknown) =>
+        value && typeof value === 'object' &&
+        (value as { primary?: unknown }).primary === true ? 1 : 0;
+      return primary(b) - primary(a);
+    });
+
+    for (const item of ordered) {
+      if (!item || typeof item !== 'object') {
+        continue;
+      }
+      const iface = item as {
+        enabled?: unknown;
+        connected?: unknown;
+        primary?: unknown;
+        ipv4?: { address?: unknown; ip_address?: unknown } | null;
+      };
+      if (iface.enabled === false || iface.connected === false) {
+        continue;
+      }
+
+      const rawAddresses = iface.ipv4?.address ?? iface.ipv4?.ip_address;
+      const addresses = Array.isArray(rawAddresses)
+        ? rawAddresses
+        : typeof rawAddresses === 'string'
+          ? [rawAddresses]
+          : [];
+
+      for (const rawAddress of addresses) {
+        if (typeof rawAddress !== 'string') {
+          continue;
+        }
+        const address = rawAddress.split('/')[0];
+        const octets = address.split('.').map(Number);
+        if (
+          octets.length !== 4 ||
+          octets.some((octet) => !Number.isInteger(octet) || octet < 0 || octet > 255)
+        ) {
+          continue;
+        }
+
+        const [a, b] = octets;
+        const isPrivate =
+          a === 10 ||
+          (a === 172 && b >= 16 && b <= 31) ||
+          (a === 192 && b === 168);
+        if (isPrivate) {
+          return address;
+        }
+      }
+    }
+  } catch {
+    // The Supervisor API may be unavailable or not permitted for this add-on.
+  }
+
+  return null;
+}
+
 export async function getIpInformation(interfaceName: string) {
   const results = [];
+
+  const hostIpv4 = await getHomeAssistantHostIpv4();
+  if (hostIpv4) {
+    results.push({
+      value: hostIpv4,
+      label: 'IPv4 - Home Assistant Host',
+    });
+  }
 
   const publicInfo = await cachedGetPublicInformation();
   if (publicInfo.ipv4) {
