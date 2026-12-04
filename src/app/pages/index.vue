@@ -178,20 +178,15 @@ function toggleBulkMode() {
   clientsStore.clearSelection();
 }
 
-// Загружаем публичный IP сервера через /api/ip (доступно администратору)
-const { data: ipList } = useFetch('/api/ip', {
+// Берём endpoint из конфигурации этой установки, а не из URL браузера.
+const { data: serverConfig } = useFetch('/api/admin/userconfig', {
   method: 'get',
-  default: () => [],
 });
 
 const serverEndpoint = computed(() => {
-  const publicIpv4 = ipList.value?.find(
-    (item) => item.label === 'IPv4 - Public'
-  )?.value;
-  const fallbackHost =
-    typeof window !== 'undefined' ? window.location.hostname : '';
-  const host = publicIpv4 || ipList.value?.[0]?.value || fallbackHost;
-  return host ? `${host}:51820` : '51820';
+  const host = serverConfig.value?.host;
+  const port = serverConfig.value?.port;
+  return host && port ? `${host}:${port}` : '—';
 });
 
 // Считаем клиентов, у которых было рукопожатие в последние 3 минуты
