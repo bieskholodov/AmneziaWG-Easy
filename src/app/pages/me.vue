@@ -10,6 +10,21 @@
         <FormElement @submit.prevent="submit">
           <FormGroup>
             <FormHeading>{{ $t('common.form.sections.general') }}</FormHeading>
+            <div class="col-span-full flex items-center gap-4">
+              <img
+                :src="avatar"
+                :alt="name || 'Avatar'"
+                class="size-16 shrink-0 rounded-full border border-line bg-surface object-cover"
+              />
+              <div class="min-w-0 flex-1">
+                <p class="truncate text-sm font-medium text-foreground">
+                  {{ name || authStore.userData?.username }}
+                </p>
+                <p class="truncate text-xs text-subtle">
+                  {{ email || $t('common.fields.email') }}
+                </p>
+              </div>
+            </div>            
             <FormTextField
               id="name"
               v-model="name"
@@ -206,6 +221,9 @@
 </template>
 
 <script setup lang="ts">
+
+import { sha256 } from 'js-sha256';
+
 import { encodeQR } from 'qr';
 
 import { $fetch } from '#imports';
@@ -216,6 +234,14 @@ const { data: authMethods } = await useFetch('/api/auth/methods');
 
 const name = ref(authStore.userData?.name);
 const email = ref(authStore.userData?.email);
+const avatar = computed(() => {
+  const source =
+    (email.value || name.value || String(authStore.userData?.id || 'admin'))
+      .toLowerCase()
+      .trim();
+  const hash = sha256(source);
+  return `https://gravatar.com{hash}.jpg?d=robohash`;
+});
 const hasPassword = computed(() => authStore.userData?.hasPassword);
 const oauthProvider = computed(() => authStore.userData?.oauthProvider);
 const oauthProviderInfo = computed(() => {
