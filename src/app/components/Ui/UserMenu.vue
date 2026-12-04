@@ -74,7 +74,7 @@ const avatar = computed(() => {
     .toLowerCase()
     .trim();
   const hash = sha256(source);
-  return `https://gravatar.com{hash}.jpg?d=robohash`;
+  return `https://gravatar.com/avatar/${hash}.jpg?d=robohash`;
 });
 
 const _submit = useSubmit(
