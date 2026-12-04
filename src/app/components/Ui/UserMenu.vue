@@ -4,9 +4,11 @@
       class="header-control gap-2 rounded-full pr-1 pl-1 sm:pr-3"
       :aria-label="$t('account.title')"
     >
-      <BaseAvatar class="size-8 rounded-full bg-surface-hover text-foreground">
-        {{ fallbackName }}
-      </BaseAvatar>
+      <img
+        :src="avatar"
+        :alt="authStore.userData?.name || 'Avatar'"
+        class="size-8 shrink-0 rounded-full bg-surface-hover object-cover"
+      />
       <span class="hidden max-w-24 truncate xl:inline">
         {{ authStore.userData?.name }}
       </span>
@@ -55,11 +57,25 @@
 
 <script setup lang="ts">
 import { ArrowDownIcon, LogOutIcon } from '@lucide/vue';
+import { sha256 } from 'js-sha256';
 
 import { $fetch } from '#imports';
 
 const authStore = useAuthStore();
 const toggleState = ref(false);
+
+const avatar = computed(() => {
+  const source = (
+    authStore.userData?.email ||
+    authStore.userData?.name ||
+    authStore.userData?.username ||
+    'admin'
+  )
+    .toLowerCase()
+    .trim();
+  const hash = sha256(source);
+  return `https://gravatar.com{hash}.jpg?d=robohash`;
+});
 
 const _submit = useSubmit(
   (data) =>
@@ -78,12 +94,4 @@ const _submit = useSubmit(
 function submit() {
   return _submit(undefined);
 }
-
-const fallbackName = computed(() => {
-  return authStore.userData?.name
-    .split(' ')
-    .map((word) => word.charAt(0).toUpperCase())
-    .slice(0, 2)
-    .join('');
-});
 </script>
