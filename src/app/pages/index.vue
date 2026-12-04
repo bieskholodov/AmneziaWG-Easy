@@ -14,6 +14,71 @@
         </p>
       </div>
     </div>
+
+    <!-- Компактная плашка статуса сервера -->
+    <div
+      class="surface mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-2.5 text-xs"
+    >
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        <!-- Статус службы -->
+        <span class="inline-flex items-center gap-1.5 font-medium">
+          <span
+            class="size-2 rounded-full"
+            :class="
+              clientsStore.error
+                ? 'bg-warning ring-4 ring-warning/15'
+                : 'bg-success ring-4 ring-success/15'
+            "
+          />
+          <span :class="clientsStore.error ? 'text-warning' : 'text-foreground'">
+            {{ clientsStore.error ? 'Offline' : 'Active' }}
+          </span>
+        </span>
+
+        <span class="text-line">|</span>
+
+        <!-- Внешний IP и порт сервера -->
+        <span class="inline-flex items-center gap-1.5 font-mono text-subtle">
+          <ServerIcon class="size-3.5 text-accent" />
+          <span class="text-foreground">{{ serverEndpoint }}</span>
+          <span class="rounded bg-surface-hover px-1.5 py-0.5 text-[11px]">
+            UDP
+          </span>
+        </span>
+
+        <!-- Количество клиентов онлайн -->
+        <span
+          v-if="clientsStore.clients"
+          class="hidden items-center gap-1.5 text-subtle sm:inline-flex"
+        >
+          <UsersIcon class="size-3.5" />
+          <span>
+            <strong class="font-medium text-foreground">{{ onlineCount }}</strong>
+            / {{ clientsStore.pagination.total }} онлайн
+          </span>
+        </span>
+      </div>
+
+      <!-- Суммарная текущая скорость -->
+      <div class="flex items-center gap-3 font-mono text-subtle">
+        <span
+          class="inline-flex items-center gap-1 text-foreground"
+          title="Входящий трафик (Download)"
+        >
+          <ArrowDownIcon class="size-3.5 text-success" />
+          {{ formatBitrate(totalSpeed.rx) }}
+        </span>
+        <span class="text-line">·</span>
+        <span
+          class="inline-flex items-center gap-1 text-foreground"
+          title="Исходящий трафик (Upload)"
+        >
+          <ArrowUpIcon class="size-3.5 text-accent" />
+          {{ formatBitrate(totalSpeed.tx) }}
+        </span>
+      </div>
+    </div>
+
     <div class="surface p-4 sm:p-5">
       <div class="flex flex-wrap gap-3">
         <ClientsSearch class="w-full sm:min-w-0 sm:flex-1" />
@@ -92,11 +157,15 @@
 
 <script setup lang="ts">
 import {
+  ArrowDownIcon,
+  ArrowUpIcon,
   InfoIcon,
   ListChecksIcon,
   LoaderCircleIcon,
+  ServerIcon,
   ShieldIcon,
   TriangleAlertIcon,
+  UsersIcon,
   XIcon,
 } from '@lucide/vue';
 
@@ -107,6 +176,54 @@ const bulkMode = ref(false);
 function toggleBulkMode() {
   bulkMode.value = !bulkMode.value;
   clientsStore.clearSelection();
+}
+
+// Загружаем публичный IP сервера через /api/ip (доступно администратору)
+const { data: ipList } = useFetch('/api/ip', {
+  method: 'get',
+  default: () => [],
+});
+
+const serverEndpoint = computed(() => {
+  const publicIpv4 = ipList.value?.find(
+    (item) => item.label === 'IPv4 - Public'
+  )?.value;
+  const fallbackHost =
+    typeof window !== 'undefined' ? window.location.hostname : '';
+  const host = publicIpv4 || ipList.value?.[0]?.value || fallbackHost;
+  return host ? `${host}:51820` : '51820';
+});
+
+// Считаем клиентов, у которых было рукопожатие в последние 3 минуты
+const onlineCount = computed(() => {
+  if (!clientsStore.clients) return 0;
+  const threeMinutesAgo = Date.now() - 3 * 60 * 1000;
+  return clientsStore.clients.filter((client) => {
+    if (!client.enabled || !client.latestHandshakeAt) return false;
+    return new Date(client.latestHandshakeAt).getTime() > threeMinutesAgo;
+  }).length;
+});
+
+// Суммируем текущую скорость по всем клиентам из LocalClient
+const totalSpeed = computed(() => {
+  if (!clientsStore.clients) return { rx: 0, tx: 0 };
+  return clientsStore.clients.reduce(
+    (acc, client) => {
+      acc.rx += Math.max(0, client.transferRxCurrent || 0);
+      acc.tx += Math.max(0, client.transferTxCurrent || 0);
+      return acc;
+    },
+    { rx: 0, tx: 0 }
+  );
+});
+
+function formatBitrate(bytesPerSec: number): string {
+  const bitsPerSec = bytesPerSec * 8;
+  if (bitsPerSec < 1000) return `${Math.round(bitsPerSec)} бит/с`;
+  if (bitsPerSec < 1_000_000) return `${(bitsPerSec / 1000).toFixed(1)} Кбит/с`;
+  if (bitsPerSec < 1_000_000_000)
+    return `${(bitsPerSec / 1_000_000).toFixed(1)} Мбит/с`;
+  return `${(bitsPerSec / 1_000_000_000).toFixed(2)} Гбит/с`;
 }
 
 const initialRefresh = clientsStore.refresh();
@@ -141,4 +258,3 @@ onUnmounted(() => {
   clientsStore.clearSelection();
 });
 </script>
-
