@@ -13,15 +13,6 @@
           {{ $t('clients.description') }}
         </p>
       </div>
-      <div
-        v-if="clientsStore.clients"
-        class="hidden items-baseline gap-2 text-xs text-subtle sm:flex"
-      >
-        <span class="text-3xl font-semibold tracking-tight text-foreground">
-          {{ clientsStore.pagination.total }}
-        </span>
-        {{ $t('clients.list.total') }}
-      </div>
     </div>
     <div class="surface p-4 sm:p-5">
       <div class="flex flex-wrap gap-3">
