@@ -157,6 +157,10 @@
       "name": {
         "label": "Name"
       },
+      "description": {
+        "label": "Description / Device",
+        "placeholder": "e.g. iPhone, Work Laptop, TV"
+      },
       "expiresAt": {
         "label": "Expires At",
         "description": "Date and time the client will be disabled, in your local timezone. Blank for permanent"

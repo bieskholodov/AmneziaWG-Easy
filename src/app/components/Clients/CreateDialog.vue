@@ -16,8 +16,8 @@
         <FormTextField
           id="description"
           v-model="description"
-          label="Описание / устройство"
-          placeholder="Например: iPhone, рабочий ноутбук, ТВ"
+          :label="$t('clients.fields.description.label')"
+          :placeholder="$t('clients.fields.description.placeholder')"
           autocomplete="off"
         />
         <FormDateField
