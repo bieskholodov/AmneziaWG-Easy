@@ -178,8 +178,16 @@ function toggleBulkMode() {
   clientsStore.clearSelection();
 }
 
-// Фиксированный публичный адрес VPN-сервера — не зависит от URL панели.
-const serverEndpoint = 'bies.dyndns.idknet.com:51820';
+// Берём endpoint из конфигурации этой установки, а не из URL браузера.
+const { data: serverConfig } = useFetch('/api/admin/userconfig', {
+  method: 'get',
+});
+
+const serverEndpoint = computed(() => {
+  const host = serverConfig.value?.host;
+  const port = serverConfig.value?.port;
+  return host && port ? `${host}:${port}` : '—';
+});
 
 // Считаем клиентов, у которых было рукопожатие в последние 3 минуты
 const onlineCount = computed(() => {
