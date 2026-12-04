@@ -4,7 +4,7 @@
   >
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
       <a
-        href="https://github.com"
+        href="https://github.com/bieskholodov/AmneziaWG-Easy"
         target="_blank"
         rel="noreferrer"
         class="font-semibold text-muted hover:text-foreground"
@@ -18,14 +18,14 @@
         {{ globalStore.information.currentRelease }}
       </span>
       <span>
-        © 2021–2026
+        © 2025–2026
         <a
-          href="https://emile.nl/?ref=wg-easy"
+          href="https://github.com/bieskholodov/"
           target="_blank"
           rel="noreferrer"
           class="hover:text-foreground"
         >
-          Emile Nijssen
+          bieskholodov
         </a>
       </span>
     </div>
@@ -47,7 +47,7 @@
         AGPL-3.0-only
       </a>
       <a
-        href="https://github.com#donate"
+        href="https://github.com/bieskholodov/#donate"
         target="_blank"
         rel="noreferrer"
         class="hover:text-foreground"
