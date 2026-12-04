@@ -20,9 +20,6 @@
           <span class="block truncate font-medium text-foreground">
             {{ authStore.userData?.name }}
           </span>
-          <span class="block truncate text-xs text-subtle">
-            @{{ authStore.userData?.username }}
-          </span>
         </DropdownMenuLabel>
         <DropdownMenuItem as-child>
           <NuxtLink to="/" class="ui-menu-item">
