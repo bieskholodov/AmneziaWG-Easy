@@ -7,6 +7,7 @@ import { eq } from 'drizzle-orm';
 import * as schema from '#db/schema';
 import { createStore } from '#db/store';
 import type { DBType } from '#db/types';
+import { exec } from '#server/utils/cmd';
 
 const DB_DEBUG = createDebug('Database');
 
@@ -19,6 +20,7 @@ export async function connect(options: {
   try {
     await migrate(db);
     await renameInterface(db, options.interfaceName);
+    await reconcileEgressDevice(db, options.interfaceName);
     if (options.disableIpv6) {
       await disableIpv6(db, options.interfaceName);
     }
@@ -44,6 +46,65 @@ async function migrate(db: DBType) {
       DB_DEBUG('Failed to migrate database:', e.message);
     }
     throw e;
+  }
+}
+
+// If a saved egress device disappeared (for example, eth0 after switching to
+// Docker host networking), select the device used by the host's default route.
+// Keep an explicitly configured device whenever it still exists.
+async function reconcileEgressDevice(db: DBType, interfaceName: string) {
+  const wgInterface = await db.query.wgInterface.findFirst({
+    where: eq(schema.wgInterface.name, interfaceName),
+  });
+
+  if (!wgInterface) {
+    throw new Error('Interface not found');
+  }
+
+  try {
+    const links = JSON.parse(
+      await exec('ip -j link show', { log: false })
+    ) as Array<{ ifname?: string }>;
+    const linkNames = new Set(
+      links.map((link) => link.ifname).filter((name): name is string => !!name)
+    );
+
+    if (linkNames.has(wgInterface.device)) {
+      return;
+    }
+
+    const routes = JSON.parse(
+      await exec('ip -j route show default', { log: false })
+    ) as Array<{ dev?: string; metric?: number }>;
+    const ipv6Routes = routes.length
+      ? []
+      : (JSON.parse(
+          await exec('ip -6 -j route show default', { log: false })
+        ) as Array<{ dev?: string; metric?: number }>);
+
+    const egressDevice = [...routes, ...ipv6Routes]
+      .filter(
+        (route): route is { dev: string; metric?: number } =>
+          !!route.dev && linkNames.has(route.dev)
+      )
+      .sort((a, b) => (a.metric ?? 0) - (b.metric ?? 0))[0]?.dev;
+
+    if (!egressDevice) {
+      DB_DEBUG(
+        `Saved egress device "${wgInterface.device}" is missing and no default-route device could be detected; leaving it unchanged.`
+      );
+      return;
+    }
+
+    DB_DEBUG(
+      `Saved egress device "${wgInterface.device}" is missing; switching to default-route device "${egressDevice}".`
+    );
+    await db
+      .update(schema.wgInterface)
+      .set({ device: egressDevice })
+      .where(eq(schema.wgInterface.name, interfaceName));
+  } catch (error) {
+    DB_DEBUG('Could not reconcile the egress device:', error);
   }
 }
 
