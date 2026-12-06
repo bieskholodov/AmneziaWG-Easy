@@ -13,5 +13,6 @@
   "devDependencies": {
     "prettier": "^3.10.1"
   },
-  "packageManager": "pnpm@12.23.0"
+  "packageManager": "pnpm@12.23.0",
+  "description": "Web UI for managing a WireGuard VPN server with experimental AmneziaWG support."
 }

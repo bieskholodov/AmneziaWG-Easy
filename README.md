@@ -1,91 +1,34 @@
 # AmneziaWG-Easy
 
-
-
-You have found the easiest way to install & manage WireGuard on any Linux host!
+A web interface for managing a WireGuard VPN server, with experimental AmneziaWG support.
 
 <p align="center">
-  <img src="./assets/screenshot.png" width="802" alt="wg-easy Screenshot" />
+  <img src="./assets/screenshot.png" width="802" alt="AmneziaWG-Easy web interface" />
 </p>
 
 ## Features
 
-- All-in-one: WireGuard + Web UI.
-- Easy installation, simple to use.
-- List, create, edit, delete, enable & disable clients.
-- Search, filter, sort, and paginate clients.
-- Enable, disable, or delete multiple selected clients.
-- Generate client keys in wg-easy or register a device's WireGuard public key.
-- Download or copy a full configuration or a template for a device-held key.
-- Scan a QR code or export it as a PNG when wg-easy manages the client's private key.
-- Rotate client key pairs and add, rotate, or remove preshared keys.
-- Statistics for which clients are connected.
-- Tx/Rx charts for each connected client.
-- Gravatar support.
-- Automatic Light / Dark Mode
-- Multilanguage Support
-- One Time Links
-- Client expiration with date and time
-- Prometheus and JSON metrics support
-- IPv6 support
-- CIDR support
-- 2FA support
-- Per-client firewall filtering (requires iptables)
-- OAuth support for Google and GitHub, plus generic OIDC providers such as Authelia and Authentik
-- Experimental AmneziaWG support
+- Create, edit, enable, disable, and remove VPN clients.
+- Download client configurations or display QR codes.
+- Configure AmneziaWG obfuscation settings.
+- View client connection status and traffic statistics.
+- Search, filter, sort, and manage clients in bulk.
+- Monitor server status, LAN and public IP addresses, domain, and UDP port. In Home Assistant, the LAN address is read from Supervisor when access is available.
 
+## Installation and documentation
 
-### 1. Install Docker
-
-If you haven't installed Docker yet, install it by running as root:
-
-```shell
-curl -sSL https://get.docker.com | sh
-exit
-```
-
-And log in again.
-
-
+See the [documentation](./docs) for installation and configuration instructions.
 
 ## Development
 
-### Prerequisites
+Requirements: Docker, Node.js LTS, and pnpm (via Corepack).
 
-- Docker
-- Node LTS & corepack enabled
-- Visual Studio Code
-
-### Dev Server
-
-This starts the development server with docker
-
-```shell
+```sh
 pnpm dev
-```
-
-### Update Auto Imports
-
-If you add something that should be auto-importable and VSCode complains, run:
-
-```shell
-cd src
-pnpm install
-cd ..
-```
-
-### Test Cli
-
-This starts the cli with docker
-
-```shell
-pnpm cli:dev
 ```
 
 ## License
 
-This project is licensed under the AGPL-3.0-only License - see the [LICENSE](LICENSE) file for details
+Licensed under [AGPL-3.0-only](./LICENSE).
 
-This project is not affiliated, associated, authorized, endorsed by, or in any way officially connected with Jason A. Donenfeld, ZX2C4 or Edge Security
-
-"WireGuard" and the "WireGuard" logo are registered trademarks of Jason A. Donenfeld
+This project is not affiliated with or endorsed by the WireGuard project or its trademark holders. AmneziaWG support is not an official WireGuard feature.
