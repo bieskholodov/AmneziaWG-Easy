@@ -195,6 +195,9 @@ const { data: serverConfig } = useFetch('/api/admin/userconfig', {
 });
 const { data: ipList } = useFetch('/api/admin/ip-info', {
   method: 'get',
+  // Do not block server-side rendering on external DNS or Supervisor networking.
+  // The address badges populate in the browser after the page is visible.
+  server: false,
   default: () => [],
 });
 

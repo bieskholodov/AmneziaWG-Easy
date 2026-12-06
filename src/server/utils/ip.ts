@@ -108,21 +108,48 @@ const dnsServers = {
 };
 
 async function getPublicInformation() {
-  const ipv4 = await getPublicIpv4();
-  const ipv6 = await getPublicIpv6();
-
-  const ptr4 = ipv4 ? await getReverseDns(ipv4) : [];
-  const ptr6 = ipv6 ? await getReverseDns(ipv6) : [];
+  // Resolve address families and reverse lookups concurrently: a slow IPv6
+  // resolver must not hold up IPv4 information (or vice versa).
+  const [ipv4, ipv6] = await Promise.all([getPublicIpv4(), getPublicIpv6()]);
+  const [ptr4, ptr6] = await Promise.all([
+    ipv4 ? getReverseDns(ipv4) : Promise.resolve([]),
+    ipv6 ? getReverseDns(ipv6) : Promise.resolve([]),
+  ]);
   const hostnames = [...new Set([...ptr4, ...ptr6])];
 
   return { ipv4, ipv6, hostnames };
+}
+
+// Node's DNS Resolver has no per-query deadline. Cancel a stalled resolver so
+// DNS outages cannot leave the initial Home Assistant page waiting indefinitely.
+async function resolveWithTimeout<T>(
+  resolver: Resolver,
+  query: () => Promise<T>,
+  timeoutMs = 2000
+): Promise<T> {
+  let timeout: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      query(),
+      new Promise<never>((_, reject) => {
+        timeout = setTimeout(() => {
+          resolver.cancel();
+          reject(new Error('DNS query timed out'));
+        }, timeoutMs);
+      }),
+    ]);
+  } finally {
+    if (timeout) {
+      clearTimeout(timeout);
+    }
+  }
 }
 
 async function getPublicIpv4() {
   try {
     const resolver = new Resolver();
     resolver.setServers(dnsServers.ip4);
-    const ipv4 = await resolver.resolve4(dnsServers.ip);
+    const ipv4 = await resolveWithTimeout(resolver, () => resolver.resolve4(dnsServers.ip));
     return ipv4[0];
   } catch {
     return null;
@@ -133,7 +160,7 @@ async function getPublicIpv6() {
   try {
     const resolver = new Resolver();
     resolver.setServers(dnsServers.ip6);
-    const ipv6 = await resolver.resolve6(dnsServers.ip);
+    const ipv6 = await resolveWithTimeout(resolver, () => resolver.resolve6(dnsServers.ip));
     return ipv6[0];
   } catch {
     return null;
@@ -144,7 +171,7 @@ async function getReverseDns(ip: string) {
   try {
     const resolver = new Resolver();
     resolver.setServers([...dnsServers.ip4, ...dnsServers.ip6]);
-    const ptr = await resolver.reverse(ip);
+    const ptr = await resolveWithTimeout(resolver, () => resolver.reverse(ip));
     return ptr;
   } catch {
     return [];
@@ -286,15 +313,19 @@ async function getHomeAssistantHostIpv4(): Promise<string | null> {
 export async function getIpInformation(interfaceName: string) {
   const results = [];
 
-  const hostIpv4 = await getHomeAssistantHostIpv4();
+  // Supervisor lookup and public DNS discovery are independent. Run them in
+  // parallel so the 3-second Supervisor deadline does not stack with DNS timeouts.
+  const [hostIpv4, publicInfo] = await Promise.all([
+    getHomeAssistantHostIpv4(),
+    cachedGetPublicInformation(),
+  ]);
+
   if (hostIpv4) {
     results.push({
       value: hostIpv4,
       label: 'IPv4 - Home Assistant Host',
     });
   }
-
-  const publicInfo = await cachedGetPublicInformation();
   if (publicInfo.ipv4) {
     results.push({
       value: publicInfo.ipv4,
